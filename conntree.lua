@@ -61,10 +61,10 @@ local function print_details(sport, flow)
 	)
 end
 
-local depth = 0
-local function pad() return string.rep("\t", depth) end
+local depth, reset = 0, false
+local function pad() reset = true return string.rep("\t", depth) end
 local function push() depth = depth + 1 end
-local function pop() depth = depth - 1 io.write('\n') end
+local function pop() depth = depth - 1 if reset then reset = false io.write('\n') end end
 
 local function print_ports(tree, src, dst)
 
@@ -113,7 +113,6 @@ for _, src in ipairs(sorted_keys(tree)) do
 		local dst for d in pairs(tree[src]) do dst = d break end
 		io.write(src, " -> ", (src == dst and "*" or dst))
 		print_ports(tree, src, dst)
-		io.write("\n")
 	else
 		io.write(src, " -> [" .. count .. "]\n")
 
