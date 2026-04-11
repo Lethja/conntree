@@ -2,7 +2,10 @@
 
 local tree = {}
 
-for line in io.lines("/proc/net/nf_conntrack") do
+local f, e = io.open("/proc/net/nf_conntrack")
+if not f then print(e) os.exit(1) end
+
+for line in f:lines() do
 	local _, _, proto, _, _, state, src, dst, sport, dport =
 		line:match("^(%S+)%s+(%S+)%s+(%S+)%s+(%d+)%s+(%d+)")
 
@@ -39,6 +42,8 @@ for line in io.lines("/proc/net/nf_conntrack") do
 		}
 	end
 end
+
+f:close()
 
 local function sorted_keys(t)
 	local keys = {}
