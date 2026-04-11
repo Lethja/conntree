@@ -73,7 +73,7 @@ local function pop() depth = depth - 1 if reset then reset = false io.write('\n'
 
 local function print_ports(tree, src, dst)
 
-	local function print_sports(data)
+	local function print_sports(data, dport)
 
 		local count = count_keys(data)
 		if count ~= 1 then
@@ -82,14 +82,14 @@ local function print_ports(tree, src, dst)
 			push()
 
 			for _, sport in ipairs(sorted_keys(data)) do
-				io.write(pad(), print_details(sport, data[sport]),"\n")
+				io.write(pad(), print_details((sport == dport and "*" or sport), data[sport]), "\n")
 			end
 
 			pop()
 		else
 			local sport
 			for s in pairs(data) do sport = s break end
-			io.write(" <- ", print_details(sport, data[sport]),"\n")
+			io.write(" <- ", print_details((sport == dport and "*" or sport), data[sport]), "\n")
 		end
 	end
 
@@ -98,14 +98,14 @@ local function print_ports(tree, src, dst)
 		local dport
 		for d in pairs(tree[src][dst]) do dport = d break end
 		io.write(" ", dport)
-		print_sports(tree[src][dst][dport])
+		print_sports(tree[src][dst][dport], dport)
 	else
 		io.write(" [", count, "]\n")
 		push()
 
 		for _, dport in ipairs(sorted_keys(tree[src][dst])) do
 			io.write(pad(), dport)
-			print_sports(tree[src][dst][dport])
+			print_sports(tree[src][dst][dport], dport)
 		end
 
 		pop()
