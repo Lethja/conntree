@@ -7,14 +7,55 @@ and/or routers.
 
 ## Requirements
 
-Lua 5.1 or later is required to run `conntree.lua`.
-Run `lua -v` to check the installed version.
+### 'nf-conntrack' Kernel Module
 
 Linux must expose `/proc/net/nf_conntrack`
 (not to be confused with `/proc/net/ip_conntrack`).
 Most modern Linux distributions have `CONFIG_NF_CONNTRACK`
 built into the kernel, but it might be an unloaded module or completely removed
 on embedded/lightweight distributions.
+
+If `CONFIG_NF_CONNTRACK` was built as a module it can be loaded with `modprobe nf-conntrack`.
+
+### NFTables configuration
+
+For anything to appear in `/proc/net/nf_conntrack`
+nftables must have a conntrack state rule in at least one of its chains.
+
+Run `nft list ruleset` to check the current rules
+and ensure `ct state established,related accept` appears in the appropriate chain(s).
+On a typical workstation this would usually be the chain named `input`.
+
+At a bare minimum, the output of `nft list ruleset` should look somewhat like this:
+
+```
+table inet filter {
+	chain input {
+		type filter hook input priority filter; policy accept;
+		ct state established,related accept
+	}
+}
+```
+
+If the output is empty, the above example can be made with the following command to get started:
+```sh
+nft 'add table inet filter; add chain inet filter input { type filter hook input priority 0; policy accept; }; add rule inet filter input ct state established,related accept'
+```
+> Note: if this machine is not a server intended to be connected to by others,
+> then it's wise to set the input chains policy to `drop` instead of `accept`.
+> This effectively sets the firewall to deny any packet
+> from any other machine that this machine didn't connect to first:
+> ```sh
+> nft 'add table inet filter; add chain inet filter input { type filter hook input priority 0; policy drop; }; add rule inet filter input ct state established,related accept; add rule inet filter input iif lo accept'
+> ```
+> See [NFTables Configuring Chains](https://wiki.nftables.org/wiki-nftables/index.php/Configuring_chains)
+> for more information.
+
+### Lua
+Lua 5.1 or later is required to run the `conntree.lua` script.
+Run `lua -v` to check the installed version.
+
+### User Permissions
 
 Depending on your user permissions and distribution
 the script may need to run as root (or sudo) to read `/proc/net/nf_conntrack`.
