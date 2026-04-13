@@ -57,8 +57,9 @@ Run `lua -v` to check the installed version.
 
 ### User Permissions
 
-Depending on your user permissions and distribution
-the script may need to run as root (or sudo) to read `/proc/net/nf_conntrack`.
+Depending on user permissions and distribution
+the script may need to run as root (or be called with `doas`/`sudo`)
+to read `/proc/net/nf_conntrack`.
 
 ## Usage
 
@@ -154,7 +155,7 @@ that will look somewhat like this:
 
 ```
 
-> Note: If this output was run on a router/gateway at `192.168.1.1`
+> Note: if this output was run on a router/gateway at `192.168.1.1`
 > any connection between `192.168.1.2` and `192.168.1.3` will not appear here
 > because the two machines are on the same LAN subnet
 > and can connect directly to each other without any routing
